@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>my-lab — Liam</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #f6f6f8;
+      --surface: #ffffff;
+      --ink: #14161c;
+      --muted: #5c6270;
+      --subtle: #8b91a0;
+      --line: rgba(15, 20, 35, 0.08);
+      --line-hover: rgba(15, 20, 35, 0.16);
+      --radius: 16px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(32px, 6vw, 72px) clamp(20px, 4vw, 40px) 80px;
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 36px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brand h1 {
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 180ms ease, transform 180ms var(--ease);
+    }
+
+    .pill-link:hover {
+      border-color: var(--line-hover);
+      transform: translateY(-1px);
+    }
+
+    .section + .section {
+      margin-top: 52px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .count {
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--subtle);
+      background: rgba(15, 20, 35, 0.05);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 2px rgba(15, 20, 35, 0.03);
+      transition: transform 240ms var(--ease), box-shadow 240ms var(--ease), border-color 180ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-hover);
+      box-shadow: 0 14px 30px -12px rgba(15, 24, 42, 0.12);
+    }
+
+    .card-thumb {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #efeff2;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-frame {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1280px;
+      height: 800px;
+      border: 0;
+      pointer-events: none;
+      transform-origin: top left;
+      background: #ffffff;
+    }
+
+    .thumb-empty {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    .card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-date {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--subtle);
+    }
+
+    .card-src {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 140ms ease;
+    }
+
+    .card-src:hover {
+      color: var(--ink);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+
+    .card-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .card-title a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 4px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      background: rgba(15, 20, 35, 0.045);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .script-list {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .script-row {
+      display: grid;
+      grid-template-columns: 96px 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px solid var(--line);
+      transition: background 140ms ease;
+    }
+
+    .script-row:last-child {
+      border-bottom: none;
+    }
+
+    .script-row:hover {
+      background: rgba(15, 20, 35, 0.02);
+    }
+
+    .script-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .script-title {
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .script-desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .script-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="brand">
+        <h1>my-lab</h1>
+        <p>Daily frontend demos, UI experiments, and utility scripts.</p>
+      </div>
+      <div class="header-actions">
+        <a class="pill-link" href="https://github.com/liam-53/my-lab" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="web-heading">
+      <div class="section-head">
+        <h2 id="web-heading">Web Demos</h2>
+        <span class="count">2</span>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <a class="card-thumb" href="./web/2026-12-28-holographic-card/" aria-label="打开 Holographic Platinum Card">
+            <iframe class="thumb-frame" src="./web/2026-12-28-holographic-card/" title="Holographic Platinum Card" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin"></iframe>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <time class="card-date">2026-12-28</time>
+              <a class="card-src" href="https://github.com/liam-53/my-lab/tree/main/web/2026-12-28-holographic-card" target="_blank" rel="noopener noreferrer">Source ↗</a>
+            </div>
+            <h2 class="card-title"><a href="./web/2026-12-28-holographic-card/">Holographic Platinum Card</a></h2>
+            <p class="card-desc">3D 弹簧物理倾角 + 四层全息彩虹光栅 + 三层棚拍投影的交互式金属黑卡，支持实时定制文案、背景与光学参数。</p>
+            <div class="card-tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">3D</span><span class="tag">Motion</span></div>
+          </div>
+        </article>
+        <article class="card">
+          <a class="card-thumb" href="./web/2026-12-28-3d-assets-grid/" aria-label="打开 3D Assets Grid">
+            <iframe class="thumb-frame" src="./web/2026-12-28-3d-assets-grid/" title="3D Assets Grid" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin"></iframe>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <time class="card-date">2026-12-28</time>
+              <a class="card-src" href="https://github.com/liam-53/my-lab/tree/main/web/2026-12-28-3d-assets-grid" target="_blank" rel="noopener noreferrer">Source ↗</a>
+            </div>
+            <h2 class="card-title"><a href="./web/2026-12-28-3d-assets-grid/">3D Assets Grid</a></h2>
+            <p class="card-desc">收录 85 个内嵌 WebP 的 3D 图标素材网格墙，点击任意图标一键复制为透明 PNG 到剪贴板。</p>
+            <div class="card-tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">3D Assets</span><span class="tag">Clipboard</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (() => {
+      const frames = document.querySelectorAll('.thumb-frame');
+      if (!frames.length) return;
+      const updateScale = (frame) => {
+        const box = frame.parentElement;
+        if (!box) return;
+        const scale = box.clientWidth / 1280;
+        frame.style.transform = `scale(${scale})`;
+      };
+      const ro = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const frame = entry.target.querySelector('.thumb-frame');
+          if (frame) updateScale(frame);
+        }
+      });
+      frames.forEach((frame) => {
+        updateScale(frame);
+        if (frame.parentElement) ro.observe(frame.parentElement);
+      });
+    })();
+  </script>
+</body>
+</html>

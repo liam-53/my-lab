@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liam — Citibank, N.A. Platinum Card</title>
+  <style>
+    @property --stage-center {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #f5f5f7;
+    }
+
+    @property --stage-edge {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #eceef2;
+    }
+
+    :root {
+      /* Default Backdrop: Clean Studio Neutral (#f5f5f7 -> #eceef2) */
+      --stage-center: #f5f5f7;
+      --stage-edge: #eceef2;
+
+      /* Subtle neutral-matched studio shadows */
+      --shadow-ambient-color: rgba(14, 16, 24, 0.25);
+      --shadow-mid-color: rgba(12, 14, 22, 0.19);
+      --shadow-contact-color: rgba(10, 12, 18, 0.24);
+      --card-bounce-tint: rgba(255, 255, 255, 0.06);
+
+      --ink-strong: #171920;
+      --ink-muted: #5a6070;
+      --hairline: 1px;
+
+      /* Card sizing (ISO/IEC 7810 ID-1 ratio 1.586:1) */
+      --card-w: min(492px, 90vw);
+      --card-r: 20px;
+      --card-inset: 11px;
+      --card-inner-r: 9px; /* 20 - 11 = 9px concentric radius */
+
+      /* Card finish tokens (Default: Obsidian Platinum) */
+      --card-bg-a: #242731;
+      --card-bg-b: #191b23;
+      --card-bg-c: #121319;
+      --card-edge-top: rgba(255, 255, 255, 0.14);
+      --card-edge-bottom: rgba(0, 0, 0, 0.62);
+      --card-inner-stroke: rgba(255, 255, 255, 0.068);
+      --card-title: #f0f2f7;
+      --card-subtitle: #808594;
+      --card-label: #6f7482;
+      --card-value: #e6e9f2;
+      --card-dots: #e6e9f2;
+      --card-nfc: #686d7b;
+
+      /* Optical tuning tokens */
+      --holo-strength: 1;
+      --grating-pitch: 26px;
+      --grating-angle: 115deg;
+      --mask-radius: 198px;
+
+      /* Custom motion curves */
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out-fast: cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    /* Whisper-subtle off-white studio color temperatures
+       Same ~95% lightness & clean softbox falloff as Studio Neutral;
+       barely-there chroma so the shift is felt rather than loud. */
+    body[data-backdrop="blue"] {
+      --stage-center: #f3f6fa;
+      --stage-edge: #e5ecf4;
+      --shadow-ambient-color: rgba(16, 24, 42, 0.25);
+      --shadow-mid-color: rgba(13, 20, 36, 0.19);
+      --shadow-contact-color: rgba(10, 16, 28, 0.24);
+      --card-bounce-tint: rgba(232, 242, 255, 0.07);
+    }
+
+    body[data-backdrop="sage"] {
+      --stage-center: #f3f6f4;
+      --stage-edge: #e6ede8;
+      --shadow-ambient-color: rgba(16, 28, 22, 0.25);
+      --shadow-mid-color: rgba(13, 23, 18, 0.19);
+      --shadow-contact-color: rgba(10, 18, 14, 0.24);
+      --card-bounce-tint: rgba(232, 246, 238, 0.07);
+    }
+
+    body[data-backdrop="apricot"] {
+      --stage-center: #f7f4f0;
+      --stage-edge: #efe9e1;
+      --shadow-ambient-color: rgba(34, 24, 18, 0.24);
+      --shadow-mid-color: rgba(28, 20, 14, 0.18);
+      --shadow-contact-color: rgba(22, 15, 10, 0.23);
+      --card-bounce-tint: rgba(255, 244, 234, 0.07);
+    }
+
+    body[data-backdrop="lilac"] {
+      --stage-center: #f6f4f8;
+      --stage-edge: #ebe7f1;
+      --shadow-ambient-color: rgba(24, 18, 36, 0.25);
+      --shadow-mid-color: rgba(19, 14, 30, 0.19);
+      --shadow-contact-color: rgba(14, 10, 24, 0.24);
+      --card-bounce-tint: rgba(242, 236, 255, 0.07);
+    }
+
+    @media (min-resolution: 2dppx) {
+      :root {
+        --hairline: 0.5px;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--stage-edge);
+      color: var(--ink-strong);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 360ms var(--ease-out-expo);
+    }
+
+    /* Unified clean centered studio softbox gradient across all themes */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 42%, var(--stage-center) 0%, var(--stage-edge) 100%);
+      transition:
+        --stage-center 360ms var(--ease-out-expo),
+        --stage-edge 360ms var(--ease-out-expo);
+    }
+
+    .scene {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+
+    /* ============================================================
+       STATIC INTERACTION STAGE
+       Listeners bind here (not on the tilting card) to eliminate
+       hover flicker at tilted edges.
+       ============================================================ */
+    .card-stage {
+      position: relative;
+      width: var(--card-w);
+      aspect-ratio: 1.586 / 1;
+      perspective: 840px;
+      perspective-origin: 50% 50%;
+      cursor: pointer;
+      touch-action: none;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ============================================================
+       3-LAYER PHYSICAL STUDIO SHADOWS (Tinted Multiply + Pure GPU)
+       Produces rich, clean, non-muddy elevation over colored backdrops
+       ============================================================ */
+    .card-shadow-ambient,
+    .card-shadow-mid,
+    .card-shadow-contact {
+      position: absolute;
+      border-radius: var(--card-r);
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      will-change: transform, opacity;
+      transition: background-color 480ms var(--ease-out-expo);
+    }
+
+    /* Wide soft studio floor shadow */
+    .card-shadow-ambient {
+      inset: 12px 12px -14px 12px;
+      background-color: var(--shadow-ambient-color);
+      filter: blur(50px);
+      transform: translate3d(var(--sh-ax, 0px), var(--sh-ay, 30px), -48px) scale(var(--sh-as, 0.97));
+      opacity: var(--sh-ao, 0.92);
+    }
+
+    /* Mid-distance soft sculpted drop shadow */
+    .card-shadow-mid {
+      inset: 7px 9px -6px 9px;
+      background-color: var(--shadow-mid-color);
+      filter: blur(22px);
+      transform: translate3d(var(--sh-mx, 0px), var(--sh-my, 16px), -26px) scale(var(--sh-ms, 0.985));
+      opacity: var(--sh-mo, 0.82);
+    }
+
+    /* Crisp near-edge contact shadow anchoring the card */
+    .card-shadow-contact {
+      inset: 3px 4px -2px 4px;
+      background-color: var(--shadow-contact-color);
+      filter: blur(7px);
+      transform: translate3d(var(--sh-cx, 0px), var(--sh-cy, 6px), -12px) scale(var(--sh-cs, 0.994));
+      opacity: var(--sh-co, 0.56);
+    }
+
+    /* ============================================================
+       3D TILTING CARD BODY
+       ============================================================ */
+    .card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--card-r);
+      transform:
+        rotateX(var(--rx, 0deg))
+        rotateY(var(--ry, 0deg))
+        scale3d(var(--sc, 1), var(--sc, 1), 1);
+      transform-style: preserve-3d;
+      will-change: transform;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(125% 105% at 18% 8%, var(--card-bg-a) 0%, var(--card-bg-b) 52%, var(--card-bg-c) 100%);
+      box-shadow:
+        inset 0 1px 0.75px var(--card-edge-top),
+        inset 0 -1px 1.25px var(--card-edge-bottom),
+        inset 0 0 0 1px var(--card-bounce-tint),
+        0 0 0 1px rgba(8, 10, 16, 0.52);
+      transition: background 420ms var(--ease-out-expo), box-shadow 420ms var(--ease-out-expo);
+    }
+
+    /* Ultra-subtle resting diagonal micro-sheen (velvet depth without visual stripes) */
+    .card-rest-sheen {
+      position: absolute;
+      inset: -12px;
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: 0.011;
+      filter: blur(2px);
+      background-image: repeating-linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0.75) 12px,
+        rgba(255, 255, 255, 0) 26px
+      );
+      mix-blend-mode: screen;
+    }
+
+    /* Subtle anodized matte micro-grain texture */
+    .card-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: 0.044;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 140px 140px;
+    }
+
+    /* Concentric hairline inner border (outer 20px - inset 11px = 9px) */
+    .card-inner-frame {
+      position: absolute;
+      inset: var(--card-inset);
+      border-radius: var(--card-inner-r);
+      border: 1px solid var(--card-inner-stroke);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ============================================================
+       CARD CONTENT TYPOGRAPHY & EMV CHIP
+       ============================================================ */
+    .card-content {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      padding: clamp(22px, 6.8%, 32px) clamp(24px, 7.2%, 36px);
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-name {
+      font-size: clamp(17px, 4.3vw, 21.5px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--card-title);
+    }
+
+    .brand-tier {
+      font-size: clamp(11px, 2.7vw, 13.5px);
+      font-weight: 450;
+      letter-spacing: 0.01em;
+      color: var(--card-subtitle);
+      line-height: 1.25;
+    }
+
+    .nfc-icon {
+      width: clamp(18px, 4.5vw, 22px);
+      height: clamp(18px, 4.5vw, 22px);
+      color: var(--card-nfc);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* EMV metallic chip with reactive sheen */
+    .chip-wrap {
+      position: relative;
+      width: clamp(40px, 10.2%, 50px);
+      aspect-ratio: 48 / 36;
+      border-radius: 6.5px;
+      overflow: hidden;
+      margin-top: clamp(18px, 7.6%, 28px);
+      box-shadow:
+        inset 0 0.75px 0.75px rgba(255, 248, 220, 0.54),
+        inset 0 -1px 1.25px rgba(68, 46, 12, 0.56),
+        0 1px 2.5px rgba(0, 0, 0, 0.48);
+    }
+
+    .chip-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .chip-glint {
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(
+        118deg,
+        transparent 34%,
+        rgba(255, 250, 226, 0.34) 49%,
+        rgba(255, 255, 255, 0.56) 51%,
+        transparent 66%
+      );
+      transform: translate3d(var(--chip-gx, -60%), var(--chip-gy, 0%), 0);
+      opacity: calc(0.16 + var(--hover, 0) * 0.62);
+      mix-blend-mode: soft-light;
+      will-change: transform, opacity;
+    }
+
+    /* Masked card number row */
+    .card-number {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 4.6%, 22px);
+      margin-top: clamp(16px, 6.8%, 26px);
+    }
+
+    .dot-group {
+      display: inline-flex;
+      align-items: center;
+      gap: clamp(5px, 1.5%, 7px);
+    }
+
+    .dot {
+      width: clamp(5px, 1.3vw, 6.2px);
+      height: clamp(5px, 1.3vw, 6.2px);
+      border-radius: 50%;
+      background: var(--card-dots);
+      box-shadow: 0 0 0.5px rgba(255, 255, 255, 0.35);
+    }
+
+    .last-four {
+      font-size: clamp(17px, 4.3vw, 22px);
+      font-weight: 450;
+      letter-spacing: 0.16em;
+      font-variant-numeric: tabular-nums;
+      color: var(--card-value);
+      line-height: 1;
+      transform: translateY(0.5px);
+    }
+
+    /* Bottom metadata row */
+    .card-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: auto;
+      padding-top: clamp(8px, 2.6%, 14px);
+    }
+
+    .meta-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meta-col--right {
+      text-align: right;
+      align-items: flex-end;
+    }
+
+    .meta-label {
+      font-size: clamp(10px, 2.4vw, 12px);
+      font-weight: 450;
+      letter-spacing: 0.01em;
+      color: var(--card-label);
+      line-height: 1.2;
+    }
+
+    .meta-value {
+      font-size: clamp(14.5px, 3.6vw, 18.5px);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      color: var(--card-value);
+      line-height: 1.2;
+    }
+
+    /* ============================================================
+       OPTICAL SYSTEM (4 LAYERS OVER CARD CONTENT)
+       ============================================================ */
+    .layer-sheen {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: calc(var(--hover, 0) * var(--holo-strength));
+      background: radial-gradient(
+        circle 220px at var(--gx-px, 246px) var(--gy-px, 155px),
+        rgba(255, 255, 255, 0.055) 0%,
+        rgba(220, 232, 255, 0.024) 36%,
+        rgba(255, 255, 255, 0.006) 64%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      mix-blend-mode: screen;
+      will-change: opacity;
+    }
+
+    .layer-holo-base,
+    .layer-holo-dodge {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      overflow: hidden;
+      -webkit-mask-image: radial-gradient(
+        circle var(--mask-radius) at var(--gx-px, 246px) var(--gy-px, 155px),
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 0.84) 16%,
+        rgba(0, 0, 0, 0.56) 34%,
+        rgba(0, 0, 0, 0.28) 54%,
+        rgba(0, 0, 0, 0.09) 74%,
+        rgba(0, 0, 0, 0.015) 89%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      mask-image: radial-gradient(
+        circle var(--mask-radius) at var(--gx-px, 246px) var(--gy-px, 155px),
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 0.84) 16%,
+        rgba(0, 0, 0, 0.56) 34%,
+        rgba(0, 0, 0, 0.28) 54%,
+        rgba(0, 0, 0, 0.09) 74%,
+        rgba(0, 0, 0, 0.015) 89%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      will-change: opacity;
+    }
+
+    .layer-holo-base {
+      z-index: 5;
+      mix-blend-mode: screen;
+      opacity: calc(var(--hover, 0) * var(--holo-strength) * 0.19);
+    }
+
+    .layer-holo-dodge {
+      z-index: 6;
+      mix-blend-mode: color-dodge;
+      opacity: calc(var(--hover, 0) * var(--holo-strength) * 0.35);
+    }
+
+    .grating-sheet {
+      position: absolute;
+      inset: -96px;
+      will-change: transform;
+      filter: blur(1.1px) saturate(1.16);
+      transform: translate3d(var(--shift-x, 0px), var(--shift-y, 0px), 0);
+      background-image: repeating-linear-gradient(
+        var(--grating-angle),
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) calc(var(--grating-pitch) * 0.14),
+        rgba(236, 72, 128, 0.86) calc(var(--grating-pitch) * 0.26),
+        rgba(245, 174, 72, 0.78) calc(var(--grating-pitch) * 0.38),
+        rgba(84, 218, 134, 0.82) calc(var(--grating-pitch) * 0.51),
+        rgba(56, 200, 248, 0.88) calc(var(--grating-pitch) * 0.65),
+        rgba(124, 102, 255, 0.90) calc(var(--grating-pitch) * 0.78),
+        rgba(170, 74, 224, 0.44) calc(var(--grating-pitch) * 0.88),
+        rgba(0, 0, 0, 0) var(--grating-pitch)
+      );
+    }
+
+    .layer-holo-dodge .grating-sheet {
+      filter: blur(1.5px) saturate(1.28) contrast(1.06);
+      transform: translate3d(var(--shift-x2, 0px), var(--shift-y2, 0px), 0);
+    }
+
+    .layer-rim-glint {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      border-radius: inherit;
+      padding: 1.25px;
+      pointer-events: none;
+      opacity: calc(var(--hover, 0) * var(--holo-strength) * 0.86);
+      background: radial-gradient(
+        circle 190px at var(--gx-px, 246px) var(--gy-px, 155px),
+        rgba(255, 255, 255, 0.38) 0%,
+        rgba(154, 208, 255, 0.21) 32%,
+        rgba(208, 148, 255, 0.10) 56%,
+        rgba(255, 255, 255, 0) 80%
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      mix-blend-mode: screen;
+    }
+
+    .layer-inner-rim-glint {
+      position: absolute;
+      inset: var(--card-inset);
+      z-index: 7;
+      border-radius: var(--card-inner-r);
+      padding: 1px;
+      pointer-events: none;
+      opacity: calc(var(--hover, 0) * var(--holo-strength) * 0.66);
+      background: radial-gradient(
+        circle 168px at calc(var(--gx-px, 246px) - var(--card-inset)) calc(var(--gy-px, 155px) - var(--card-inset)),
+        rgba(255, 255, 255, 0.29) 0%,
+        rgba(148, 218, 255, 0.16) 38%,
+        rgba(255, 255, 255, 0) 78%
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      mix-blend-mode: screen;
+    }
+
+    /* Card finish themes */
+    .card[data-finish="graphite"] {
+      --card-bg-a: #3b404b;
+      --card-bg-b: #262932;
+      --card-bg-c: #191b22;
+      --card-edge-top: rgba(255, 255, 255, 0.24);
+      --card-inner-stroke: rgba(255, 255, 255, 0.10);
+      --card-subtitle: #a0a6b6;
+      --card-label: #9096a6;
+    }
+
+    .card[data-finish="midnight"] {
+      --card-bg-a: #1c243d;
+      --card-bg-b: #11172a;
+      --card-bg-c: #0a0e1b;
+      --card-edge-top: rgba(176, 206, 255, 0.2);
+      --card-inner-stroke: rgba(164, 198, 255, 0.088);
+      --card-subtitle: #8090b6;
+      --card-label: #6f7fa4;
+    }
+
+    .card[data-view="tilt-only"] .layer-holo-base,
+    .card[data-view="tilt-only"] .layer-holo-dodge,
+    .card[data-view="tilt-only"] .layer-sheen,
+    .card[data-view="tilt-only"] .layer-rim-glint,
+    .card[data-view="tilt-only"] .layer-inner-rim-glint {
+      opacity: 0 !important;
+    }
+
+    .card[data-view="holo-only"] .card-content,
+    .card[data-view="holo-only"] .card-inner-frame {
+      opacity: 0.14;
+      transition: opacity 240ms var(--ease-out-fast);
+    }
+    .card[data-view="holo-only"] .layer-holo-base {
+      opacity: calc(var(--hover, 0) * var(--holo-strength) * 0.72);
+    }
+    .card[data-view="holo-only"] .layer-holo-dodge {
+      opacity: calc(var(--hover, 0) * var(--holo-strength) * 0.65);
+    }
+
+    /* ============================================================
+       FLOATING PRESENTATION DOCK (Minimal Swatches + Inspector)
+       Press 'H' to hide UI cleanly for screen recording / export
+       ============================================================ */
+    body.clean-mode .dock,
+    body.clean-mode .hud-panel {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .dock {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      height: 40px;
+      padding: 0 8px 0 10px;
+      border-radius: 999px;
+      border: var(--hairline) solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(18px) saturate(1.4);
+      -webkit-backdrop-filter: blur(18px) saturate(1.4);
+      box-shadow:
+        0 0 0 1px rgba(15, 20, 35, 0.05),
+        0 6px 20px -6px rgba(15, 24, 42, 0.14);
+      transition: opacity 220ms ease, background 180ms ease;
+    }
+
+    .dock:hover {
+      background: rgba(255, 255, 255, 0.76);
+    }
+
+    .swatch-list {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding-right: 4px;
+    }
+
+    .swatch {
+      position: relative;
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.10),
+        inset 0 1px 2px rgba(255, 255, 255, 0.45);
+      transition: transform 160ms var(--ease-out-fast), box-shadow 160ms ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .swatch:active {
+      transform: scale(0.95);
+    }
+
+    .swatch[aria-pressed="true"] {
+      box-shadow:
+        0 0 0 2px #171920,
+        inset 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .swatch:focus-visible {
+      outline: 2px solid #171920;
+      outline-offset: 2px;
+    }
+
+    .swatch--studio  { background: linear-gradient(135deg, #f8f8fa 0%, #e4e6eb 100%); }
+    .swatch--blue    { background: linear-gradient(135deg, #f3f7fc 0%, #d7e2ef 100%); }
+    .swatch--sage    { background: linear-gradient(135deg, #f3f8f5 0%, #d8e5dd 100%); }
+    .swatch--apricot { background: linear-gradient(135deg, #faf6f1 0%, #e8dfd4 100%); }
+    .swatch--lilac   { background: linear-gradient(135deg, #f7f4fb 0%, #e1daec 100%); }
+
+    .dock-sep {
+      width: var(--hairline);
+      height: 16px;
+      background: rgba(15, 20, 35, 0.12);
+      margin: 0 2px;
+    }
+
+    .hud-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #2f3441;
+      font: 500 12px/1 inherit;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, transform 140ms var(--ease-out-fast);
+    }
+
+    .hud-toggle:hover {
+      background: rgba(15, 20, 35, 0.065);
+      color: #111318;
+    }
+
+    .hud-toggle:active {
+      transform: scale(0.97);
+    }
+
+    .hud-toggle[aria-expanded="true"] {
+      background: #171920;
+      color: #ffffff;
+    }
+
+    .hud-toggle:focus-visible {
+      outline: 2px solid #171920;
+      outline-offset: 2px;
+    }
+
+    .hud-toggle svg {
+      width: 13.5px;
+      height: 13.5px;
+      opacity: 0.8;
+    }
+
+    .hud-panel {
+      position: fixed;
+      bottom: 72px;
+      right: 22px;
+      z-index: 21;
+      width: min(272px, calc(100vw - 32px));
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 14px 15px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      border: var(--hairline) solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 0 0 1px rgba(15, 20, 35, 0.06),
+        0 14px 36px -8px rgba(15, 24, 42, 0.18),
+        0 2px 6px rgba(0, 0, 0, 0.04);
+      transform-origin: bottom right;
+      opacity: 0;
+      transform: translate3d(0, 8px, 0) scale(0.96);
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 180ms var(--ease-out-expo),
+        transform 220ms var(--ease-out-expo),
+        visibility 0s linear 220ms;
+    }
+
+    .hud-panel[data-open="true"] {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      visibility: visible;
+      pointer-events: auto;
+      transition:
+        opacity 200ms var(--ease-out-expo),
+        transform 260ms var(--ease-out-expo),
+        visibility 0s linear 0s;
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .hud-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #171920;
+      letter-spacing: -0.01em;
+    }
+
+    .hud-reset {
+      border: none;
+      background: transparent;
+      color: #636877;
+      font: 500 11.5px/1 inherit;
+      padding: 4px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .hud-reset:hover {
+      background: rgba(0, 0, 0, 0.06);
+      color: #171920;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field-label {
+      font-size: 10.5px;
+      color: #636877;
+    }
+
+    .field-input {
+      width: 100%;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: var(--hairline) solid rgba(15, 20, 35, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+      color: #171920;
+      font: 500 12px/1 inherit;
+      outline: none;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .field-input:focus {
+      border-color: #171920;
+      background: #ffffff;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #555a68;
+    }
+
+    .control-val {
+      font-variant-numeric: tabular-nums;
+      color: #171920;
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.11);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #171920;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      transition: transform 140ms ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .hud-divider {
+      height: var(--hairline);
+      background: rgba(0, 0, 0, 0.08);
+      margin: 10px 0;
+    }
+
+    .pill-label {
+      font-size: 10.5px;
+      color: #636877;
+      margin-bottom: 5px;
+    }
+
+    .pill-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .pill-btn {
+      height: 26px;
+      border-radius: 7px;
+      border: var(--hairline) solid rgba(0, 0, 0, 0.08);
+      background: rgba(0, 0, 0, 0.03);
+      color: #4a4f5c;
+      font: 500 11px/1 inherit;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(0, 0, 0, 0.065);
+      color: #171920;
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      background: #171920;
+      border-color: #171920;
+      color: #ffffff;
+    }
+
+    .hud-hint {
+      margin-top: 10px;
+      font-size: 10.5px;
+      color: #6d7280;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: var(--hairline) solid rgba(0, 0, 0, 0.14);
+      background: rgba(255, 255, 255, 0.7);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 10px;
+      color: #363a45;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card {
+        transform: none !important;
+      }
+      .card-shadow-ambient {
+        transform: translate3d(0, 26px, 0) scale(0.965) !important;
+      }
+      .card-shadow-mid {
+        transform: translate3d(0, 14px, 0) scale(0.982) !important;
+      }
+      .card-shadow-contact {
+        transform: translate3d(0, 6px, 0) scale(0.994) !important;
+      }
+      .swatch:hover,
+      .swatch:active,
+      .hud-toggle:active {
+        transform: none;
+      }
+      .hud-panel {
+        transform: none;
+        transition:
+          opacity 150ms ease,
+          visibility 0s linear 150ms;
+      }
+      .hud-panel[data-open="true"] {
+        transform: none;
+        transition:
+          opacity 150ms ease,
+          visibility 0s linear 0s;
+      }
+    }
+  </style>
+</head>
+<body data-backdrop="studio">
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <main class="scene">
+    <div
+      class="card-stage"
+      id="cardStage"
+      tabindex="0"
+      role="region"
+      aria-label="Liam 专属全息 3D 黑卡展示"
+    >
+      <!-- 3-layer tinted multiply shadows -->
+      <div class="card-shadow-ambient" aria-hidden="true"></div>
+      <div class="card-shadow-mid" aria-hidden="true"></div>
+      <div class="card-shadow-contact" aria-hidden="true"></div>
+
+      <!-- 3D Card -->
+      <article class="card" id="card" data-finish="graphite" data-view="full">
+        <div class="card-rest-sheen" aria-hidden="true"></div>
+        <div class="card-grain" aria-hidden="true"></div>
+        <div class="card-inner-frame" aria-hidden="true"></div>
+
+        <!-- Card content -->
+        <div class="card-content">
+          <div class="card-top">
+            <div class="brand-group">
+              <div class="brand-name" id="txtBrand">Citibank, N.A.</div>
+              <div class="brand-tier" id="txtTier">Platinum</div>
+            </div>
+
+            <!-- Contactless NFC icon -->
+            <svg class="nfc-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M8.5 14.5C9.4 13.1 9.4 10.9 8.5 9.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+              <path d="M11.6 16.4C13.1 13.8 13.1 10.2 11.6 7.6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+              <path d="M14.7 18.4C16.9 14.6 16.9 9.4 14.7 5.6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+              <path d="M17.8 20.3C20.7 15.3 20.7 8.7 17.8 3.7" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" opacity="0.72"/>
+            </svg>
+          </div>
+
+          <!-- Brushed Gold EMV Chip -->
+          <div class="chip-wrap" aria-hidden="true">
+            <svg class="chip-svg" viewBox="0 0 46 35" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="chipGold" x1="0" y1="0" x2="46" y2="35" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#DFC07A"/>
+                  <stop offset="28%" stop-color="#C69D4D"/>
+                  <stop offset="56%" stop-color="#D7B265"/>
+                  <stop offset="82%" stop-color="#AC8234"/>
+                  <stop offset="100%" stop-color="#C79E4E"/>
+                </linearGradient>
+                <linearGradient id="chipSheen" x1="0" y1="0" x2="0" y2="35" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF5D6" stop-opacity="0.35"/>
+                  <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0"/>
+                  <stop offset="100%" stop-color="#5E3E09" stop-opacity="0.28"/>
+                </linearGradient>
+              </defs>
+              <rect width="46" height="35" rx="6" fill="url(#chipGold)"/>
+              <rect width="46" height="35" rx="6" fill="url(#chipSheen)"/>
+              <g stroke="#6E4E16" stroke-opacity="0.65" stroke-width="0.95">
+                <rect x="16.5" y="10.5" width="13" height="14" rx="2.4"/>
+                <line x1="0" y1="11.5" x2="16.5" y2="11.5"/>
+                <line x1="0" y1="23.5" x2="16.5" y2="23.5"/>
+                <line x1="29.5" y1="11.5" x2="46" y2="11.5"/>
+                <line x1="29.5" y1="23.5" x2="46" y2="23.5"/>
+                <line x1="23" y1="0" x2="23" y2="10.5"/>
+                <line x1="23" y1="24.5" x2="23" y2="35"/>
+                <line x1="10.5" y1="0" x2="10.5" y2="11.5"/>
+                <line x1="35.5" y1="23.5" x2="35.5" y2="35"/>
+              </g>
+              <g stroke="#FFF4D1" stroke-opacity="0.32" stroke-width="0.6" transform="translate(0, 0.7)">
+                <line x1="0" y1="11.5" x2="16.5" y2="11.5"/>
+                <line x1="0" y1="23.5" x2="16.5" y2="23.5"/>
+                <line x1="29.5" y1="11.5" x2="46" y2="11.5"/>
+                <line x1="29.5" y1="23.5" x2="46" y2="23.5"/>
+              </g>
+            </svg>
+            <div class="chip-glint"></div>
+          </div>
+
+          <!-- Masked Card Number -->
+          <div class="card-number" aria-label="卡号尾号 8492">
+            <span class="dot-group" aria-hidden="true">
+              <i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i>
+            </span>
+            <span class="dot-group" aria-hidden="true">
+              <i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i>
+            </span>
+            <span class="dot-group" aria-hidden="true">
+              <i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i>
+            </span>
+            <span class="last-four" id="txtLast4">8492</span>
+          </div>
+
+          <!-- Footer metadata -->
+          <div class="card-bottom">
+            <div class="meta-col">
+              <span class="meta-label">Card holder</span>
+              <span class="meta-value" id="txtHolder">Liam</span>
+            </div>
+            <div class="meta-col meta-col--right">
+              <span class="meta-label">Expires</span>
+              <span class="meta-value" id="txtExpires">09/30</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optical System Overlays -->
+        <div class="layer-sheen" aria-hidden="true"></div>
+        <div class="layer-holo-base" aria-hidden="true">
+          <div class="grating-sheet"></div>
+        </div>
+        <div class="layer-holo-dodge" aria-hidden="true">
+          <div class="grating-sheet"></div>
+        </div>
+        <div class="layer-rim-glint" aria-hidden="true"></div>
+        <div class="layer-inner-rim-glint" aria-hidden="true"></div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Floating Backdrop Swatch Dock & Customizer Toggle -->
+  <div class="dock" role="toolbar" aria-label="展示背景与包装调节">
+    <div class="swatch-list" role="group" aria-label="背景色板">
+      <button type="button" class="swatch swatch--studio" data-backdrop="studio" aria-pressed="true" title="极简浅灰（默认）"></button>
+      <button type="button" class="swatch swatch--blue" data-backdrop="blue" aria-pressed="false" title="冷雾冰白"></button>
+      <button type="button" class="swatch swatch--sage" data-backdrop="sage" aria-pressed="false" title="松雾浅白"></button>
+      <button type="button" class="swatch swatch--apricot" data-backdrop="apricot" aria-pressed="false" title="暖米星光"></button>
+      <button type="button" class="swatch swatch--lilac" data-backdrop="lilac" aria-pressed="false" title="微薰藕白"></button>
+    </div>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button
+      type="button"
+      class="hud-toggle"
+      id="hudToggle"
+      aria-expanded="false"
+      aria-controls="hudPanel"
+    >
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M2.5 4.5H13.5M2.5 8H13.5M2.5 11.5H13.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+        <circle cx="5.5" cy="4.5" r="1.5" fill="currentColor"/>
+        <circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>
+        <circle cx="7" cy="11.5" r="1.5" fill="currentColor"/>
+      </svg>
+      <span>定制与参数</span>
+    </button>
+  </div>
+
+  <aside class="hud-panel" id="hudPanel" data-open="false" aria-label="卡面文案与光学参数">
+    <div class="hud-header">
+      <span class="hud-title">卡面信息与光学</span>
+      <button type="button" class="hud-reset" id="hudReset">重置默认</button>
+    </div>
+
+    <div class="field-grid">
+      <label class="field">
+        <span class="field-label">品牌名</span>
+        <input type="text" class="field-input" id="inBrand" value="Citibank, N.A." maxlength="24" />
+      </label>
+      <label class="field">
+        <span class="field-label">卡片等级</span>
+        <input type="text" class="field-input" id="inTier" value="Platinum" maxlength="18" />
+      </label>
+      <label class="field">
+        <span class="field-label">持卡人</span>
+        <input type="text" class="field-input" id="inHolder" value="Liam" maxlength="24" />
+      </label>
+      <label class="field">
+        <span class="field-label">尾号 / 有效期</span>
+        <input type="text" class="field-input" id="inCardMeta" value="8492 · 09/30" maxlength="16" />
+      </label>
+    </div>
+
+    <div class="hud-divider"></div>
+
+    <div class="hud-group">
+      <label class="control-row">
+        <span class="control-meta">
+          <span>最大倾角 (Tilt)</span>
+          <span class="control-val" id="valTilt">15°</span>
+        </span>
+        <input type="range" id="ctrlTilt" min="4" max="24" step="1" value="15" />
+      </label>
+
+      <label class="control-row">
+        <span class="control-meta">
+          <span>全息强度 (Holo)</span>
+          <span class="control-val" id="valHolo">100%</span>
+        </span>
+        <input type="range" id="ctrlHolo" min="0" max="2" step="0.05" value="1" />
+      </label>
+
+      <label class="control-row">
+        <span class="control-meta">
+          <span>光栅间距 (Pitch)</span>
+          <span class="control-val" id="valPitch">26px</span>
+        </span>
+        <input type="range" id="ctrlPitch" min="16" max="56" step="2" value="26" />
+      </label>
+
+      <label class="control-row">
+        <span class="control-meta">
+          <span>光斑范围 (Mask)</span>
+          <span class="control-val" id="valRadius">198px</span>
+        </span>
+        <input type="range" id="ctrlRadius" min="120" max="320" step="5" value="198" />
+      </label>
+    </div>
+
+    <div class="hud-divider"></div>
+
+    <div class="pill-label">卡面材质</div>
+    <div class="pill-row" role="group" aria-label="卡面材质预设">
+      <button type="button" class="pill-btn" data-finish="obsidian" aria-pressed="false">曜石黑</button>
+      <button type="button" class="pill-btn" data-finish="graphite" aria-pressed="true">钛灰金</button>
+      <button type="button" class="pill-btn" data-finish="midnight" aria-pressed="false">午夜蓝</button>
+    </div>
+
+    <div class="hud-divider"></div>
+
+    <div class="pill-label">分层透视</div>
+    <div class="pill-row" role="group" aria-label="分层透视模式">
+      <button type="button" class="pill-btn" data-view="full" aria-pressed="true">完整合成</button>
+      <button type="button" class="pill-btn" data-view="tilt-only" aria-pressed="false">仅 3D 倾角</button>
+      <button type="button" class="pill-btn" data-view="holo-only" aria-pressed="false">仅彩虹光栅</button>
+    </div>
+
+    <div class="hud-hint">
+      <span>纯净录屏模式</span>
+      <span>按 <kbd class="kbd">H</kbd> 隐藏控件</span>
+    </div>
+  </aside>
+
+  <script>
+    (() => {
+      const stage = document.getElementById('cardStage');
+      const card = document.getElementById('card');
+      const root = document.documentElement;
+
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let prefersReducedMotion = reducedMotionQuery.matches;
+      reducedMotionQuery.addEventListener('change', (e) => {
+        prefersReducedMotion = e.matches;
+      });
+
+      function createSpring(value, stiffness, damping) {
+        return { value, target: value, velocity: 0, stiffness, damping };
+      }
+
+      function stepSpring(s, dt) {
+        const force = (s.target - s.value) * s.stiffness;
+        const accel = force - s.velocity * s.damping;
+        s.velocity += accel * dt;
+        s.value += s.velocity * dt;
+      }
+
+      function isSettled(s, eps = 0.001) {
+        return Math.abs(s.target - s.value) < eps && Math.abs(s.velocity) < eps;
+      }
+
+      const config = { maxTilt: 15 };
+
+      const springs = {
+        rx: createSpring(0, 210, 24),
+        ry: createSpring(0, 210, 24),
+        gx: createSpring(0.5, 115, 20),
+        gy: createSpring(0.5, 115, 20),
+        hover: createSpring(0, 150, 24),
+        scale: createSpring(1, 320, 28),
+      };
+
+      let rect = stage.getBoundingClientRect();
+      let isPointerInside = false;
+      let isPointerDown = false;
+      let rafId = null;
+      let lastTime = 0;
+
+      function updateRect() {
+        rect = stage.getBoundingClientRect();
+      }
+
+      window.addEventListener('resize', updateRect, { passive: true });
+      window.addEventListener('scroll', updateRect, { passive: true });
+
+      function clamp(v, min, max) {
+        return v < min ? min : v > max ? max : v;
+      }
+
+      function wakeLoop() {
+        if (rafId !== null) return;
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(renderFrame);
+      }
+
+      function updateFromPointer(clientX, clientY) {
+        const px = clamp((clientX - rect.left) / rect.width, 0, 1);
+        const py = clamp((clientY - rect.top) / rect.height, 0, 1);
+
+        const nx = (px - 0.5) * 2;
+        const ny = (py - 0.5) * 2;
+
+        springs.rx.target = prefersReducedMotion ? 0 : ny * config.maxTilt;
+        springs.ry.target = prefersReducedMotion ? 0 : -nx * config.maxTilt;
+        springs.gx.target = px;
+        springs.gy.target = py;
+        springs.hover.target = 1;
+        wakeLoop();
+      }
+
+      stage.addEventListener('pointerenter', (e) => {
+        updateRect();
+        isPointerInside = true;
+        if (springs.hover.value < 0.02) {
+          const px = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+          const py = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+          springs.gx.value = springs.gx.target = px;
+          springs.gy.value = springs.gy.target = py;
+          springs.gx.velocity = 0;
+          springs.gy.velocity = 0;
+        }
+        updateFromPointer(e.clientX, e.clientY);
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!isPointerInside && e.pointerType === 'mouse') {
+          updateRect();
+          isPointerInside = true;
+        }
+        if (isPointerInside || isPointerDown) {
+          updateFromPointer(e.clientX, e.clientY);
+        }
+      });
+
+      stage.addEventListener('pointerdown', (e) => {
+        updateRect();
+        isPointerDown = true;
+        isPointerInside = true;
+        if (e.pointerType !== 'mouse' && springs.hover.value < 0.02) {
+          const px = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+          const py = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+          springs.gx.value = springs.gx.target = px;
+          springs.gy.value = springs.gy.target = py;
+        }
+        springs.scale.target = prefersReducedMotion ? 1 : 0.985;
+        updateFromPointer(e.clientX, e.clientY);
+      });
+
+      function releasePress() {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        springs.scale.target = 1;
+        wakeLoop();
+      }
+
+      window.addEventListener('pointerup', releasePress);
+      window.addEventListener('pointercancel', () => {
+        releasePress();
+        handleLeave();
+      });
+
+      function handleLeave() {
+        isPointerInside = false;
+        isPointerDown = false;
+        springs.rx.target = 0;
+        springs.ry.target = 0;
+        springs.scale.target = 1;
+        springs.hover.target = 0;
+        wakeLoop();
+      }
+
+      stage.addEventListener('pointerleave', handleLeave);
+
+      stage.addEventListener('focus', () => {
+        updateRect();
+        if (!isPointerInside && springs.hover.value < 0.05) {
+          springs.gx.target = 0.34;
+          springs.gy.target = 0.36;
+          springs.hover.target = 0.85;
+          if (!prefersReducedMotion) {
+            springs.rx.target = -3.5;
+            springs.ry.target = 4.5;
+          }
+          wakeLoop();
+        }
+      });
+
+      stage.addEventListener('blur', () => {
+        if (!isPointerInside) handleLeave();
+      });
+
+      function renderFrame(now) {
+        const rawDt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        const steps = rawDt > 0.02 ? 2 : 1;
+        const dt = rawDt / steps;
+        for (let i = 0; i < steps; i++) {
+          stepSpring(springs.rx, dt);
+          stepSpring(springs.ry, dt);
+          stepSpring(springs.gx, dt);
+          stepSpring(springs.gy, dt);
+          stepSpring(springs.hover, dt);
+          stepSpring(springs.scale, dt);
+        }
+
+        const rx = springs.rx.value;
+        const ry = springs.ry.value;
+        const gx = springs.gx.value;
+        const gy = springs.gy.value;
+        const hover = clamp(springs.hover.value, 0, 1);
+        const scale = springs.scale.value;
+
+        const w = rect.width || 492;
+        const h = rect.height || 310;
+        const gxPx = gx * w;
+        const gyPx = gy * h;
+
+        card.style.setProperty('--rx', `${rx.toFixed(3)}deg`);
+        card.style.setProperty('--ry', `${ry.toFixed(3)}deg`);
+        card.style.setProperty('--sc', scale.toFixed(4));
+        card.style.setProperty('--hover', hover.toFixed(4));
+        card.style.setProperty('--gx-px', `${gxPx.toFixed(2)}px`);
+        card.style.setProperty('--gy-px', `${gyPx.toFixed(2)}px`);
+
+        const nx = (gx - 0.5) * 2;
+        const ny = (gy - 0.5) * 2;
+        const shiftX = (nx * 26 + ry * -1.4);
+        const shiftY = (ny * 18 + rx * 1.1);
+        card.style.setProperty('--shift-x', `${shiftX.toFixed(2)}px`);
+        card.style.setProperty('--shift-y', `${shiftY.toFixed(2)}px`);
+        card.style.setProperty('--shift-x2', `${(shiftX * 1.38 + 4).toFixed(2)}px`);
+        card.style.setProperty('--shift-y2', `${(shiftY * 1.38 - 2).toFixed(2)}px`);
+
+        const chipGx = -15 + nx * 62;
+        const chipGy = ny * 18;
+        card.style.setProperty('--chip-gx', `${chipGx.toFixed(2)}%`);
+        card.style.setProperty('--chip-gy', `${chipGy.toFixed(2)}%`);
+
+        // 3-layer studio shadow parallax
+        const pressOffset = (1 - scale) * 260;
+
+        stage.style.setProperty('--sh-ax', `${(ry * 1.45).toFixed(2)}px`);
+        stage.style.setProperty('--sh-ay', `${(30 - rx * 1.15 - pressOffset).toFixed(2)}px`);
+        stage.style.setProperty('--sh-as', (0.97 + hover * 0.014 - (1 - scale) * 0.55).toFixed(4));
+        stage.style.setProperty('--sh-ao', (0.90 + hover * 0.10).toFixed(3));
+
+        stage.style.setProperty('--sh-mx', `${(ry * 0.85).toFixed(2)}px`);
+        stage.style.setProperty('--sh-my', `${(16 - rx * 0.68 - pressOffset * 0.65).toFixed(2)}px`);
+        stage.style.setProperty('--sh-ms', (0.985 + hover * 0.008 - (1 - scale) * 0.4).toFixed(4));
+        stage.style.setProperty('--sh-mo', (0.80 + hover * 0.12).toFixed(3));
+
+        stage.style.setProperty('--sh-cx', `${(ry * 0.36).toFixed(2)}px`);
+        stage.style.setProperty('--sh-cy', `${(6 - rx * 0.28 - pressOffset * 0.35).toFixed(2)}px`);
+        stage.style.setProperty('--sh-cs', (0.994 - (1 - scale) * 0.25).toFixed(4));
+        stage.style.setProperty('--sh-co', (0.54 + hover * 0.12).toFixed(3));
+
+        const allSettled =
+          isSettled(springs.rx, 0.005) &&
+          isSettled(springs.ry, 0.005) &&
+          isSettled(springs.gx, 0.0005) &&
+          isSettled(springs.gy, 0.0005) &&
+          isSettled(springs.hover, 0.001) &&
+          isSettled(springs.scale, 0.0005);
+
+        if (allSettled) {
+          rafId = null;
+        } else {
+          rafId = requestAnimationFrame(renderFrame);
+        }
+      }
+
+      updateRect();
+      card.style.setProperty('--gx-px', `${(rect.width * 0.5).toFixed(1)}px`);
+      card.style.setProperty('--gy-px', `${(rect.height * 0.5).toFixed(1)}px`);
+
+      // ============================================================
+      // BACKDROP SWATCHES & CUSTOMIZER PANEL
+      // ============================================================
+      const swatches = document.querySelectorAll('.swatch[data-backdrop]');
+      swatches.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const theme = btn.dataset.backdrop;
+          document.body.dataset.backdrop = theme;
+          swatches.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
+
+      const hudToggle = document.getElementById('hudToggle');
+      const hudPanel = document.getElementById('hudPanel');
+      const hudReset = document.getElementById('hudReset');
+
+      const txtBrand = document.getElementById('txtBrand');
+      const txtTier = document.getElementById('txtTier');
+      const txtHolder = document.getElementById('txtHolder');
+      const txtLast4 = document.getElementById('txtLast4');
+      const txtExpires = document.getElementById('txtExpires');
+
+      const inBrand = document.getElementById('inBrand');
+      const inTier = document.getElementById('inTier');
+      const inHolder = document.getElementById('inHolder');
+      const inCardMeta = document.getElementById('inCardMeta');
+
+      const ctrlTilt = document.getElementById('ctrlTilt');
+      const ctrlHolo = document.getElementById('ctrlHolo');
+      const ctrlPitch = document.getElementById('ctrlPitch');
+      const ctrlRadius = document.getElementById('ctrlRadius');
+
+      const valTilt = document.getElementById('valTilt');
+      const valHolo = document.getElementById('valHolo');
+      const valPitch = document.getElementById('valPitch');
+      const valRadius = document.getElementById('valRadius');
+
+      function setPanelOpen(open, restoreFocus = false) {
+        hudPanel.dataset.open = open ? 'true' : 'false';
+        hudToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open && restoreFocus) {
+          hudToggle.focus();
+        }
+      }
+
+      hudToggle.addEventListener('click', () => {
+        setPanelOpen(hudPanel.dataset.open !== 'true');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+
+        if (e.key === 'Escape' && hudPanel.dataset.open === 'true') {
+          setPanelOpen(false, true);
+          return;
+        }
+        if ((e.key === 'h' || e.key === 'H') && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          document.body.classList.toggle('clean-mode');
+        }
+      });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (
+          hudPanel.dataset.open === 'true' &&
+          !hudPanel.contains(e.target) &&
+          !hudToggle.contains(e.target)
+        ) {
+          setPanelOpen(false);
+        }
+      });
+
+      inBrand.addEventListener('input', () => {
+        txtBrand.textContent = inBrand.value || 'Citibank, N.A.';
+      });
+      inTier.addEventListener('input', () => {
+        txtTier.textContent = inTier.value || 'Platinum';
+      });
+      inHolder.addEventListener('input', () => {
+        txtHolder.textContent = inHolder.value || 'Liam';
+      });
+      inCardMeta.addEventListener('input', () => {
+        const parts = inCardMeta.value.split(/[·/|, ]+/).filter(Boolean);
+        if (parts[0]) txtLast4.textContent = parts[0].slice(0, 4);
+        if (parts[1] && parts[2]) {
+          txtExpires.textContent = `${parts[1].slice(0, 2)}/${parts[2].slice(0, 2)}`;
+        } else if (parts[1]) {
+          txtExpires.textContent = parts[1].slice(0, 5);
+        }
+      });
+
+      ctrlTilt.addEventListener('input', () => {
+        config.maxTilt = Number(ctrlTilt.value);
+        valTilt.textContent = `${config.maxTilt}°`;
+      });
+
+      ctrlHolo.addEventListener('input', () => {
+        const v = Number(ctrlHolo.value);
+        root.style.setProperty('--holo-strength', v.toFixed(2));
+        valHolo.textContent = `${Math.round(v * 100)}%`;
+      });
+
+      ctrlPitch.addEventListener('input', () => {
+        const v = Number(ctrlPitch.value);
+        root.style.setProperty('--grating-pitch', `${v}px`);
+        valPitch.textContent = `${v}px`;
+      });
+
+      ctrlRadius.addEventListener('input', () => {
+        const v = Number(ctrlRadius.value);
+        root.style.setProperty('--mask-radius', `${v}px`);
+        valRadius.textContent = `${v}px`;
+      });
+
+      const finishBtns = hudPanel.querySelectorAll('[data-finish]');
+      finishBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          card.dataset.finish = btn.dataset.finish;
+          finishBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
+
+      const viewBtns = hudPanel.querySelectorAll('[data-view]');
+      viewBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          card.dataset.view = btn.dataset.view;
+          viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
+
+      hudReset.addEventListener('click', () => {
+        inBrand.value = 'Citibank, N.A.';
+        txtBrand.textContent = 'Citibank, N.A.';
+        inTier.value = 'Platinum';
+        txtTier.textContent = 'Platinum';
+        inHolder.value = 'Liam';
+        txtHolder.textContent = 'Liam';
+        inCardMeta.value = '8492 · 09/30';
+        txtLast4.textContent = '8492';
+        txtExpires.textContent = '09/30';
+
+        config.maxTilt = 15;
+        ctrlTilt.value = '15';
+        valTilt.textContent = '15°';
+
+        ctrlHolo.value = '1';
+        valHolo.textContent = '100%';
+        root.style.setProperty('--holo-strength', '1');
+
+        ctrlPitch.value = '26';
+        valPitch.textContent = '26px';
+        root.style.setProperty('--grating-pitch', '26px');
+
+        ctrlRadius.value = '198';
+        valRadius.textContent = '198px';
+        root.style.setProperty('--mask-radius', '198px');
+
+        card.dataset.finish = 'graphite';
+        finishBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.finish === 'graphite')));
+
+        card.dataset.view = 'full';
+        viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === 'full')));
+
+        document.body.dataset.backdrop = 'studio';
+        swatches.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.backdrop === 'studio')));
+      });
+    })();
+  </script>
+</body>
+</html>

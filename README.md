@@ -1,0 +1,38 @@
+# my-lab
+
+> Daily frontend demos, UI experiments, and utility scripts.
+
+- **在线画廊（GitHub Pages）**：https://liam-53.github.io/my-lab/
+- **当前收录**：2 个前端页面 · 0 个脚本工具
+
+---
+
+## Web Demos（`web/`）
+
+| 日期 | 名称 | 标签 | 简介 | 链接 |
+| --- | --- | --- | --- | --- |
+| 2026-12-28 | [Holographic Platinum Card](./web/2026-12-28-holographic-card) | `HTML` `CSS` `3D` `Motion` | 3D 弹簧物理倾角 + 四层全息彩虹光栅 + 三层棚拍投影的交互式金属黑卡，支持实时定制文案、背景与光学参数。 | [在线预览](https://liam-53.github.io/my-lab/web/2026-12-28-holographic-card/) · [源码](./web/2026-12-28-holographic-card) |
+| 2026-12-28 | [3D Assets Grid](./web/2026-12-28-3d-assets-grid) | `HTML` `CSS` `3D Assets` `Clipboard` | 收录 85 个内嵌 WebP 的 3D 图标素材网格墙，点击任意图标一键复制为透明 PNG 到剪贴板。 | [在线预览](https://liam-53.github.io/my-lab/web/2026-12-28-3d-assets-grid/) · [源码](./web/2026-12-28-3d-assets-grid) |
+
+---
+
+## Script Tools（`scripts/`）
+
+| 日期 | 名称 | 标签 | 简介 |
+| --- | --- | --- | --- |
+| — | 暂无脚本（将新脚本放入 `scripts/YYYY-MM-DD-name/`） | — | — |
+
+---
+
+## 日常新增流程
+
+1. **前端页面**：在 `web/` 下新建 `YYYY-MM-DD-name/`，放入 `index.html`、可选 `preview.png` 和 `README.md`（参考 [`_templates/web-README.md`](./_templates/web-README.md)）。
+2. **脚本工具**：在 `scripts/` 下新建 `YYYY-MM-DD-name/`，放入脚本与 `README.md`（参考 [`_templates/script-README.md`](./_templates/script-README.md)）。
+3. **自动更新总目录与画廊页**：
+   ```bash
+   node update-index.mjs
+   ```
+4. **提交推送**：
+   ```bash
+   git add . && git commit -m "add: YYYY-MM-DD-name" && git push
+   ```
