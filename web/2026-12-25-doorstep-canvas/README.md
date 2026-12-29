@@ -1,4 +1,4 @@
-# True Metrics — Editorial Oil & Data Landing Page
+# Data Landing Page
 
 > 融合印象派亚麻布油画锚点、粗糙棉纸触感微交互与编辑级数据排版的 True Metrics 品牌官网落地页（原 Doorstep-Canvas）。
 

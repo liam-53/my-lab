@@ -17,7 +17,17 @@ const REPO = 'my-lab';
 const REPO_URL = `https://github.com/${OWNER}/${REPO}`;
 const PAGES_BASE = `https://${OWNER}.github.io/${REPO}`;
 
-const PREVIEW_CANDIDATES = ['preview.webp', 'preview.png', 'preview.jpg', 'preview.jpeg', 'demo.gif'];
+const PREVIEW_CANDIDATES = [
+  'preview.webp',
+  'preview.png',
+  'preview.jpg',
+  'preview.jpeg',
+  'demo.gif',
+  'assets/preview.webp',
+  'assets/preview.png',
+  'assets/screenshot.webp',
+  'assets/screenshot.png',
+];
 
 function escapeHtml(str) {
   return String(str)
