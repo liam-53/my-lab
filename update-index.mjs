@@ -210,10 +210,6 @@ function buildGalleryHtml(webCases, scriptCases) {
             ${thumbInner}
           </a>
           <div class="card-body">
-            <div class="card-meta">
-              <time class="card-date">${escapeHtml(c.date)}</time>
-              <a class="card-src" href="${escapeHtml(c.repoUrl)}" target="_blank" rel="noopener noreferrer">Source ↗</a>
-            </div>
             <h2 class="card-title"><a href="${escapeHtml(href)}">${escapeHtml(c.title)}</a></h2>
             <p class="card-desc">${escapeHtml(c.summary)}</p>
             <div class="card-tags">${tagsHtml}</div>
@@ -441,29 +437,11 @@ ${scriptCases
       flex: 1;
     }
 
-    .card-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
     .card-date {
       font-family: ui-monospace, "SF Mono", Menlo, monospace;
       font-size: 11.5px;
       font-variant-numeric: tabular-nums;
       color: var(--subtle);
-    }
-
-    .card-src {
-      font-size: 12px;
-      color: var(--muted);
-      text-decoration: none;
-      transition: color 140ms ease;
-    }
-
-    .card-src:hover {
-      color: var(--ink);
     }
 
     .card-title {
