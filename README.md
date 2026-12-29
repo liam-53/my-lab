@@ -3,7 +3,7 @@
 > Daily frontend demos, UI experiments, and utility scripts.
 
 - **在线画廊（GitHub Pages）**：https://liam-53.github.io/my-lab/
-- **当前收录**：2 个前端页面 · 0 个脚本工具
+- **当前收录**：3 个前端页面 · 0 个脚本工具
 
 ---
 
@@ -13,6 +13,7 @@
 | --- | --- | --- | --- | --- |
 | 2026-12-28 | [Holographic Platinum Card](./web/2026-12-28-holographic-card) | `HTML` `CSS` `3D` `Motion` | 3D 弹簧物理倾角 + 四层全息彩虹光栅 + 三层棚拍投影的交互式金属黑卡，支持实时定制文案、背景与光学参数。 | [在线预览](https://liam-53.github.io/my-lab/web/2026-12-28-holographic-card/) · [源码](./web/2026-12-28-holographic-card) |
 | 2026-12-28 | [3D Assets Grid](./web/2026-12-28-3d-assets-grid) | `HTML` `CSS` `3D Assets` `Clipboard` | 收录 85 个内嵌 WebP 的 3D 图标素材网格墙，点击任意图标一键复制为透明 PNG 到剪贴板。 | [在线预览](https://liam-53.github.io/my-lab/web/2026-12-28-3d-assets-grid/) · [源码](./web/2026-12-28-3d-assets-grid) |
+| 2026-12-25 | [True Metrics — Editorial Oil & Data Landing Page](./web/2026-12-25-doorstep-canvas) | `HTML` `CSS` `Editorial` `Landing Page` | 融合印象派亚麻布油画锚点、粗糙棉纸触感微交互与编辑级数据排版的 True Metrics 品牌官网落地页（原 Doorstep-Canvas）。 | [在线预览](https://liam-53.github.io/my-lab/web/2026-12-25-doorstep-canvas/) · [源码](./web/2026-12-25-doorstep-canvas) |
 
 ---
 
