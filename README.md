@@ -3,7 +3,7 @@
 > Daily frontend demos, UI experiments, and utility scripts.
 
 - **在线画廊（GitHub Pages）**：https://liam-53.github.io/my-lab/
-- **当前收录**：5 个前端页面 · 0 个脚本工具
+- **当前收录**：6 个前端页面 · 0 个脚本工具
 
 ---
 
@@ -11,6 +11,7 @@
 
 | 日期 | 名称 | 标签 | 简介 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-31 | [英国港口四地标视频展示](./web/2026-12-31-uk-port-landmarks-video) | `HTML` `Video` `3D` `Map` | 英国港口专题地图 4 座等距 3D 地标成片（Premier Inn、Beach Street、Tomline House、Landguard Fort）的 2×2 无框视频展厅，支持独立播控与灯箱放大预览。 | [在线预览](https://liam-53.github.io/my-lab/web/2026-12-31-uk-port-landmarks-video/) · [源码](./web/2026-12-31-uk-port-landmarks-video) |
 | 2026-12-29 | [Inertial Calendar Drag](./web/2026-12-29-inertial-calendar-drag) | `HTML` `CSS` `Motion` `Drag & Drop` | 日历事件拖拽时切换为毛玻璃聚焦悬浮卡片，随鼠标/手指拖拽速度产生 3D 惯性倾斜拉伸，松手后通过弹簧物理精准归位。 | [在线预览](https://liam-53.github.io/my-lab/web/2026-12-29-inertial-calendar-drag/) · [源码](./web/2026-12-29-inertial-calendar-drag) |
 | 2026-12-28 | [Holographic Platinum Card](./web/2026-12-28-holographic-card) | `HTML` `CSS` `3D` `Motion` | 3D 弹簧物理倾角 + 四层全息彩虹光栅 + 三层棚拍投影的交互式金属黑卡，支持实时定制文案、背景与光学参数。 | [在线预览](https://liam-53.github.io/my-lab/web/2026-12-28-holographic-card/) · [源码](./web/2026-12-28-holographic-card) |
 | 2026-12-28 | [3D Assets Grid](./web/2026-12-28-3d-assets-grid) | `HTML` `CSS` `3D Assets` `Clipboard` | 收录 85 个内嵌 WebP 的 3D 图标素材网格墙，点击任意图标一键复制为透明 PNG 到剪贴板。 | [在线预览](https://liam-53.github.io/my-lab/web/2026-12-28-3d-assets-grid/) · [源码](./web/2026-12-28-3d-assets-grid) |
